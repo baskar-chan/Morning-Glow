@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>گالری تصاویر</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            position: relative;
+            overflow-x: hidden;
+            background: transparent;
+        }
+        
+        /* پس‌زمینه تار شده - کاهش تاری و افزایش روشنایی */
+        .background-blur {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-size: cover;
+            background-position: center;
+            filter: blur(8px) brightness(0.9);
+            transform: scale(1.1);
+            transition: background-image 0.5s ease;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: -1;
+        }
+        
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            position: relative;
+            margin-top: 100px;
+        }
+        
+        /* قاب شبیه گوشی موبایل با لبه‌های نازک */
+        .phone-frame {
+            position: relative;
+            width: 280px;
+            height: 560px;
+            border-radius: 40px;
+            background: #222;
+            padding: 8px;
+            box-shadow: 
+                0 0 0 2px #aaa,
+                0 10px 25px rgba(0, 0, 0, 0.5),
+                inset 0 0 10px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+        
+        /* ناچ بالای گوشی */
+        .notch {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 18px;
+            background: #222;
+            border-radius: 0 0 10px 10px;
+            z-index: 10;
+        }
+        
+        /* نوار وضعیت آیفون - بهبود موقعیت المان‌ها */
+        .status-bar {
+            position: absolute;
+            top: 12px;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            color: white;
+            font-size: 12px;
+            font-weight: 500;
+            z-index: 11;
+        }
+        
+        .status-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .status-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .status-time {
+            font-weight: 500;
+            font-size: 12px;
+        }
+        
+        .status-icon {
+            font-size: 12px;
+        }
+        
+        .battery-icon {
+            width: 18px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 1px;
+            position: relative;
+        }
+        
+        .battery-icon::after {
+            content: '';
+            position: absolute;
+            right: -2px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 0 1px 1px 0;
+        }
+        
+        .image-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.4);
+        }
+        
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: opacity 0.5s ease;
+        }
+        
+        /* ساعت آیفون - موقعیت بالاتر */
+        .iphone-clock {
+            position: absolute;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-weight: 200;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+            z-index: 5;
+        }
+        
+        .time {
+            font-size: 48px;
+            letter-spacing: -1px;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 2px;
+            font-weight: 200;
+        }
+        
+        .date {
+            font-size: 16px;
+            opacity: 0.9;
+            font-weight: 300;
+            margin-top: 8px;
+        }
+        
+        /* دکمه مستطیلی عمودی برای عکس بعدی - کاهش تیرگی */
+        .btn {
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.15);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 70px;
+            backdrop-filter: blur(10px);
+            flex-direction: column;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        /* دکمه تغییر تصویر در وسط عکس و سمت چپ */
+        .next-btn-container {
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        
+        /* انیمیشن для جلب توجه در عکس اول */
+        @keyframes pulse-right {
+            0% {
+                transform: translateY(-50%) translateX(0);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.3);
+            }
+            50% {
+                transform: translateY(-50%) translateX(5px);
+                box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+            }
+            100% {
+                transform: translateY(-50%) translateX(0);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+            }
+        }
+        
+        .pulse-animation {
+            animation: pulse-right 2s infinite;
+        }
+        
+        /* دکمه دانلود در وسط پایین عکس - کاهش تیرگی */
+        .download-btn-container {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        
+        /* دکمة مستطیلی دانلود با نوشته - کاهش تیرگی */
+        .download-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 40px;
+            background: rgba(0, 0, 0, 0.15);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            width: auto;
+            min-width: 140px;
+            height: 45px;
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+            font-size: 20px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .download-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .tooltip {
+            position: relative;
+        }
+        
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* استایل برای لوگو و لینک در بالای صفحه */
+        .logo-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 100;
+            width: 100%;
+        }
+
+        .logo-link {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-size: 22px;
+            font-weight: 500;
+            padding: 10px 30px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+            animation: logo-pulse 2s infinite;
+            min-width: 180px;
+        }
+
+        .logo-link:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            background: rgba(0, 0, 0, 0.3);
+            animation: none;
+        }
+
+        .logo-date {
+            font-size: 12px;
+            margin-top: 5px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* انیمیشن برای جلب توجه به لوگو */
+        @keyframes logo-pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 4px 20px rgba(255, 255, 255, 0.2);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            }
+        }
+
+        /* استایل‌های خاص برای دستگاه‌های موبایل */
+        @media (max-width: 768px) {
+            .container {
+                margin-top: 120px;
+                height: auto;
+                padding-bottom: 40px;
+            }
+            
+            .phone-frame {
+                transform: scale(0.9);
+                margin-top: 0;
+            }
+        }
+
+        /* استایل‌های خاص برای دستگاه‌های لپتاپ */
+        @media (min-width: 769px) {
+            .container {
+                justify-content: flex-start;
+                align-items: center;
+                height: 100vh;
+                margin-top: 0;
+                position: fixed;
+                top: 0;
+                left: 0;
+                padding-left: calc(100vw / 3 - 140px);
+            }
+            
+            .phone-frame {
+                transform: scale(0.85);
+                margin: 0;
+            }
+        }
+
+        /* استایل‌های خاص برای دستگاه‌های بسیار بزرگ */
+        @media (min-width: 1200px) {
+            .container {
+                padding-left: calc(100vw / 3 - 160px);
+            }
+            
+            .phone-frame {
+                transform: scale(0.9);
+            }
+        }
+
+        /* استایل‌های خاص برای دستگاه‌های فوق العاده بزرگ */
+        @media (min-width: 1600px) {
+            .container {
+                padding-left: calc(100vw / 3 - 180px);
+            }
+            
+            .phone-frame {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- پس‌زمینه تار شده -->
+    <div class="background-blur" id="backgroundBlur"></div>
+    <div class="overlay"></div>
+    
+    <!-- لوگو با لینک به Eitaa - انتقال به بالای صفحه -->
+    <div class="logo-container">
+        <a href="https://eitaa.com/Ariya_academy" class="logo-link" target="_blank">
+            <span>ᗩᑕᗩᗪEᗰY</span>
+            <span class="logo-date" id="logoDate">Thursday, January 1</span>
+        </a>
+    </div>
+    
+    <div class="container">
+        <!-- قاب گوشی موبایل با لبه‌های نازک -->
+        <div class="phone-frame">
+            <div class="notch"></div>
+            
+            <!-- نوار وضعیت آیفون - بهبود موقعیت المان‌ها -->
+            <div class="status-bar">
+                <!-- آیکون‌های سمت چپ (باتری و آنتن) -->
+                <div class="status-bar-left">
+                    <span class="status-icon">
+                        <i class="fas fa-signal"></i>
+                    </span>
+                    <span class="battery-icon"></span>
+                </div>
+                
+                <!-- ساعت سمت راست -->
+                <div class="status-bar-right">
+                    <span class="status-time" id="statusTime">12:00</span>
+                </div>
+            </div>
+            
+            <!-- ساعت آیفون - موقعیت بالاتر -->
+            <div class="iphone-clock">
+                <div class="time" id="time">12:00</div>
+                <div class="date" id="date">Thursday, January 1</div>
+            </div>
+            
+            <div class="image-container">
+                <img id="currentImage" src="https://abrehamrahi.ir/o/public/Z0enH6w6/" alt="تصویر گالری">
+                
+                <!-- دکمه تغییر تصویر در وسط عکس و سمت چپ - حذف tooltip -->
+                <div class="next-btn-container">
+                    <button class="btn pulse-animation" id="nextBtn">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                
+                <!-- دکمه دانلود در وسط پایین عکس - به مستطیل تغییر یافته -->
+                <div class="download-btn-container">
+                    <button class="download-btn tooltip" id="downloadBtn" data-tooltip="دانلود عکس">
+                        دانلود
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = [
+                "https://abrehamrahi.ir/o/public/Z0enH6w6/",
+                "https://abrehamrahi.ir/o/public/ehC9dpDi/",
+                "https://abrehamrahi.ir/o/public/4DPd768o/",
+                "https://abrehamrahi.ir/o/public/3eHkorXT/",
+                "https://abrehamrahi.ir/o/public/I1B8sDwH/",
+                "https://abrehamrahi.ir/o/public/f4nFXwXk/",
+                "https://abrehamrahi.ir/o/public/NcuXi20i/"
+            ];
+            
+            const imageNames = [
+                "image1.jpg", 
+                "image2.jpg",
+                "image3.jpg",
+                "image4.jpg",
+                "image5.jpg",
+                "image6.jpg",
+                "image7.jpg"
+            ];
+            
+            let currentIndex = 0;
+            const currentImage = document.getElementById('currentImage');
+            const nextBtn = document.getElementById('nextBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const backgroundBlur = document.getElementById('backgroundBlur');
+            const timeElement = document.getElementById('time');
+            const dateElement = document.getElementById('date');
+            const statusTimeElement = document.getElementById('statusTime');
+            const logoDateElement = document.getElementById('logoDate');
+            
+            // تنظیم پس‌زمینه اولیه
+            backgroundBlur.style.backgroundImage = `url('${images[currentIndex]}')`;
+            
+            // تابع برای به روز رسانی ساعت
+            function updateClock() {
+                const now = new Date();
+                const hours = now.getHours().toString().padStart(2, '0');
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                
+                // به روز رسانی ساعت اصلی
+                timeElement.textContent = `${hours}:${minutes}`;
+                
+                // به روز رسانی ساعت در نوار وضعیت
+                statusTimeElement.textContent = `${hours}:${minutes}`;
+                
+                // تاریخ میلادی
+                const options = { weekday: 'long', day: 'numeric', month: 'long' };
+                const englishDate = now.toLocaleDateString('en-US', options);
+                dateElement.textContent = englishDate;
+                logoDateElement.textContent = englishDate;
+            }
+            
+            // به روز رسانی اولیه ساعت و تنظیم تایمر
+            updateClock();
+            setInterval(updateClock, 1000); // به روز رسانی هر ثانیه
+            
+            // تابع برای تغییر تصویر
+            function showNextImage() {
+                // غیرفعال کردن انیمیشن پس از کلیک
+                nextBtn.classList.remove('pulse-animation');
+                
+                // افزودن افکت fade out
+                currentImage.style.opacity = 0;
+                
+                setTimeout(() => {
+                    // افزایش ایندکس و چرخش به ابتدا در صورت رسیدن به انتها
+                    currentIndex = (currentIndex + 1) % images.length;
+                    
+                    // تغییر تصویر
+                    currentImage.src = images[currentIndex];
+                    
+                    // تغییر پس‌زمینه تار شده مطابق با عکس جدید
+                    backgroundBlur.style.backgroundImage = `url('${images[currentIndex]}')`;
+                    
+                    // افزودن افکت fade in
+                    currentImage.style.opacity = 1;
+                    
+                    // تغییر آیکون بر اساس وضعیت فعلی
+                    if (currentIndex === images.length - 1) {
+                        nextBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                    } else {
+                        nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                    }
+                }, 200); // زمان مناسب برای افکت fade
+            }
+            
+            // افزودن رویداد برای دکمه بعدی
+            nextBtn.addEventListener('click', showNextImage);
+            
+            // افزودن رویداد برای دکمه دانلود
+            downloadBtn.addEventListener('click', function() {
+                // ایجاد لینک موقت برای دانلود
+                const link = document.createElement('a');
+                link.href = images[currentIndex];
+                link.download = imageNames[currentIndex];
+                
+                // فعال کردن دانلود
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        });
+    </script>
+</body>
+                  </html>
